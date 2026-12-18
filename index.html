@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalaList - Sari-Sari Store</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#FFF7ED;padding-bottom:80px}
+header{background:#FF6B00;color:white;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.card{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card small{color:#888}
+.card b{font-size:20px;display:block;margin-top:4px}
+.card.green b{color:#16A34A}.card.red b{color:#DC2626}.card.orange b{color:#EA580C}.card.blue b{color:#2563EB}
+.tabs{display:flex;gap:8px;padding:0 12px;overflow-x:auto}
+.tabs button{border:none;padding:10px 16px;border-radius:20px;background:#FFE4CC;font-weight:bold;white-space:nowrap}
+.tabs button.active{background:#FF6B00;color:white}
+.section{padding:12px;display:none}
+.section.active{display:block}
+.search{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);padding-bottom:10px}
+.prod img{width:100%;height:110px;object-fit:cover;background:#eee}
+.prod .ph{height:110px;background:#FFE4CC;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#EA580C;text-align:center;padding:6px}
+.prod h3{margin:8px 10px 2px;font-size:15px}
+.prod p{margin:0 10px;font-size:12px;color:#666}
+.prod .price{color:#16A34A;font-weight:bold;font-size:15px}
+.low{color:white;background:#DC2626;font-size:11px;padding:2px 6px;border-radius:10px;margin-left:4px}
+.btn{width:calc(100% - 20px);margin:8px 10px 0;padding:10px;border:none;border-radius:10px;background:#FF6B00;color:white;font-weight:bold}
+.btn2{background:#16A34A}.btn3{background:#2563EB}.btnSmall{padding:7px 10px;border:none;border-radius:8px;color:white;font-weight:bold;margin:2px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px}
+.item{background:white;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.06);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item b{font-size:14px}.item small{color:#666}
+.badge{font-size:11px;padding:3px 7px;border-radius:10px;color:white}
+.bg-red{background:#DC2626}.bg-green{background:#16A34A}.bg-blue{background:#2563EB}
+/* LOG IN - BAG-O LANG NI MYRA */
+.loginWrap{max-width:380px;margin:60px auto;background:#fff;padding:28px;border-radius:24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.1);border-top:8px solid #FF6B00}
+.loginWrap h1{color:#FF6B00;font-size:38px;margin:0}
+.loginWrap p{color:#666;margin:8px 0 18px}
+.loginWrap input{width:100%;padding:14px;margin:8px 0;border:1px solid #FFD9B3;border-radius:14px;background:#FFF7ED;font-size:15px}
+.loginBtn{width:100%;padding:14px;background:#FF6B00;color:#fff;border:none;border-radius:14px;font-weight:800;font-size:17px;cursor:pointer;margin-top:8px}
+.logoutBtn{position:absolute;top:12px;right:12px;background:#fff;color:#FF6B00;border:none;padding:7px 12px;border-radius:20px;font-weight:800;cursor:pointer;font-size:13px}
+.headWrap{position:relative}
+</style>
+</head>
+<body>
+
+<!-- LOG IN PAGE - BAG-O -->
+<div id="loginPage" class="loginWrap">
+<h1>🧾 TalaList</h1>
+<p>Myra's Sari-Sari Store • Hamtic, Antique</p>
+<input id="uName" value="myra" placeholder="Username">
+<input id="uPass" type="password" value="1234" placeholder="Password">
+<button class="loginBtn" onclick="doLogin()">LOG IN ➜</button>
+<p><small>Username: <b>myra</b> &nbsp; Password: <b>1234</b></small></p>
+</div>
+
+<!-- MAIN APP - GIN-BUTANGAN KO SANG DIV PARA MA-TAGO KUNG WALA PA LOG IN -->
+<div id="mainApp" style="display:none">
+<div class="headWrap">
+<header><h1>🧾 TalaList</h1><p>Myra's Sari-Sari Store • Hamtic, Antique</p></header>
+<button class="logoutBtn" onclick="doLogout()">Log Out</button>
+</div>
+<div class="cards">
+<div class="card green"><small>Today Sales</small><b id="todaySales">₱0</b></div>
+<div class="card orange"><small>Today Profit</small><b id="todayProfit">₱0</b></div>
+<div class="card red"><small>Total Utang</small><b id="totalUtang">₱0</b></div>
+<div class="card blue"><small>Low Stock</small><b id="lowCount">0 items</b></div>
+</div>
+<div class="tabs">
+<button class="active" onclick="showTab('products',this)">🛒 Products</button>
+<button onclick="showTab('sell',this)">💰 Sell</button>
+<button onclick="showTab('utang',this)">📒 Utang</button>
+<button onclick="showTab('customers',this)">👥 Customers</button>
+<button onclick="showTab('add',this)">➕ Add Product</button>
+</div>
+<div id="products" class="section active">
+<input class="search" id="search" placeholder="🔍 Search product..." oninput="render()">
+<div class="grid" id="prodGrid"></div>
+</div>
+<div id="sell" class="section">
+<h3>💰 Record Sale</h3>
+<select id="sellProd"></select>
+<input type="number" id="sellQty" value="1" min="1" placeholder="Quantity">
+<select id="sellType"><option value="Cash">Cash</option><option value="Utang">Utang</option><option value="GCash">GCash</option></select>
+<input type="text" id="sellCust" placeholder="Customer Name (kung Utang)">
+<button class="btn btn2" onclick="doSell()">✅ Save Sale</button>
+<h3 style="margin-top:20px">Today Sales List</h3>
+<div id="salesList"></div>
+</div>
+<div id="utang" class="section">
+<h3>📒 Utang List - Unpaid Only</h3>
+<div id="utangList"></div>
+</div>
+<div id="customers" class="section">
+<h3>👥 Customers</h3>
+<input type="text" id="custName" placeholder="Customer Name">
+<input type="text" id="custPhone" placeholder="Phone Number">
+<button class="btn btn3" onclick="addCustomer()">➕ Add Customer</button>
+<div id="custList" style="margin-top:12px"></div>
+</div>
+<div id="add" class="section">
+<h3>➕ Add New Product</h3>
+<input type="text" id="pName" placeholder="Product Name ex: Fita">
+<input type="number" id="pPrice" placeholder="Selling Price ex: 10">
+<input type="number" id="pBuy" placeholder="Buying Price ex: 7">
+<input type="number" id="pStock" placeholder="Stock ex: 50">
+<input type="number" id="pLow" placeholder="Low Stock Level ex: 5">
+<input type="text" id="pPic" placeholder="Picture name ex: fita.jpg">
+<select id="pCat"><option>Snacks</option><option>Drinks</option><option>Canned Goods</option><option>Noodles</option><option>Candy</option></select>
+<button class="btn" onclick="addProduct()">✅ Add Product</button>
+</div>
+</div>
+
+<script>
+let P = JSON.parse(localStorage.getItem('tala_P_v2')||'null');
+let C = JSON.parse(localStorage.getItem('tala_C')||'[]');
+let S = JSON.parse(localStorage.getItem('tala_S')||'[]');
+if(!P){
+P=[
+{n:'Fita',pr:10,buy:7,st:50,c:'Snacks',low:5,pic:'fita.jpg'},
+{n:'Maxx',pr:5,buy:3,st:80,c:'Candy',low:10,pic:'maxx.jpg'},
+{n:'Fresh',pr:5,buy:3,st:80,c:'Candy',low:10,pic:'fresh.jpg'},
+{n:'Nova',pr:15,buy:10,st:40,c:'Snacks',low:5,pic:'nova.jpg'},
+{n:'Royal',pr:25,buy:18,st:30,c:'Drinks',low:5,pic:'royal.jpg'},
+{n:'Mountain Dew',pr:25,buy:18,st:30,c:'Drinks',low:5,pic:'dew.jpg'},
+{n:'Barnuts',pr:12,buy:8,st:45,c:'Snacks',low:5,pic:'barnuts.jpg'},
+{n:'Coke Mismo',pr:25,buy:18,st:30,c:'Drinks',low:5,pic:'coke.jpg'},
+{n:'Sardines 555',pr:35,buy:28,st:25,c:'Canned Goods',low:3,pic:'sardines.jpg'},
+{n:'Lucky Me Pancit Canton',pr:18,buy:13,st:40,c:'Noodles',low:5,pic:'luckyme.jpg'}
+]; save();
+}
+function save(){ localStorage.setItem('tala_P_v2',JSON.stringify(P)); localStorage.setItem('tala_C',JSON.stringify(C)); localStorage.setItem('tala_S',JSON.stringify(S)); }
+// LOG IN / LOG OUT - BAG-O LANG NI MYRA
+function doLogin(){
+var u=document.getElementById('uName').value;
+var p=document.getElementById('uPass').value;
+if(u=="myra" && p=="1234"){
+localStorage.setItem('tala_logged','yes');
+document.getElementById('loginPage').style.display='none';
+document.getElementById('mainApp').style.display='block';
+render();
+}else{alert('Sala ang Username ukon Password! Try myra / 1234');}
+}
+function doLogout(){
+if(confirm('Log out ka na, Myra?')){
+localStorage.removeItem('tala_logged');
+document.getElementById('mainApp').style.display='none';
+document.getElementById('loginPage').style.display='block';
+}
+}
+// Kung naka-log in na, diretso na sa dashboard
+if(localStorage.getItem('tala_logged')=='yes'){
+document.getElementById('loginPage').style.display='none';
+document.getElementById('mainApp').style.display='block';
+}
+function showTab(id,btn){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function render(){ let q=(document.getElementById('search').value||'').toLowerCase(); let grid=document.getElementById('prodGrid'); grid.innerHTML=''; P.forEach((p,i)=>{ if(q && !p.n.toLowerCase().includes(q)) return; let lowBadge = p.st<=p.low ? '<span class="low">LOW • '+p.st+'</span>' : ''; grid.innerHTML+=`<div class="prod"> ${p.pic?`<img src="${p.pic}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''} <div class="ph" style="display:${p.pic?'none':'flex'}">${p.n.toUpperCase()}</div> <h3>${p.n} ${lowBadge}</h3> <p>${p.c} • Stock: ${p.st}</p> <p class="price">₱${p.pr}</p> <button class="btn" onclick="quickSell(${i})">Sell This</button> <button class="btn btn3" onclick="restock(${i})">+ Restock</button> </div>`; }); let sel=document.getElementById('sellProd'); sel.innerHTML=P.map((p,i)=>`<option value="${i}">${p.n} - ₱${p.pr} (Stock: ${p.st})</option>`).join(''); let today=S.filter(s=>s.date===new Date().toDateString()); let ts=today.reduce((a,s)=>a+s.tot,0); let tp=today.reduce((a,s)=>a+(s.prof||0),0); document.getElementById('todaySales').innerText='₱'+ts; document.getElementById('todayProfit').innerText='₱'+tp; let utang=S.filter(s=>s.type==='Utang' && s.status!=='Paid'); document.getElementById('totalUtang').innerText='₱'+utang.reduce((a,s)=>a+s.tot,0); document.getElementById('lowCount').innerText=P.filter(p=>p.st<=p.low).length+' items'; let sl=document.getElementById('salesList'); sl.innerHTML=today.length?today.map((s,i)=>`<div class="item"><div><b>${s.n} x${s.q}</b><br><small>${s.type} • ${s.cust||''}</small></div><b>₱${s.tot}</b></div>`).join(''):'<p>No sales today yet.</p>'; let ul=document.getElementById('utangList'); ul.innerHTML=utang.length?utang.map((s,i)=>{ let idx=S.indexOf(s); return `<div class="item"><div><b>${s.cust||'Customer'}</b><br><small>${s.n} x${s.q} • ₱${s.tot}</small><br><span class="badge bg-red">UNPAID</span></div><button class="btnSmall" style="background:#16A34A" onclick="markPaid(${idx})">Mark Paid</button></div>`; }).join(''):'<p>🎉 No unpaid utang!</p>'; let cl=document.getElementById('custList'); cl.innerHTML=C.length?C.map((c,i)=>{ let cu=S.filter(s=>s.cust===c.n && s.type==='Utang' && s.status!=='Paid').reduce((a,s)=>a+s.tot,0); return `<div class="item"><div><b>${c.n}</b><br><small>${c.ph||''} • Utang: ₱${cu}</small></div></div>`; }).join(''):'<p>No customers yet.</p>'; }
+function quickSell(i){ showTab('sell',document.querySelectorAll('.tabs button')[1]); document.getElementById('sellProd').value=i; }
+function restock(i){ let q=prompt('How many to add for '+P[i].n+'?', '10'); if(q){ P[i].st+=parseInt(q); save(); render(); } }
+function doSell(){ let i=parseInt(document.getElementById('sellProd').value); let q=parseInt(document.getElementById('sellQty').value); let type=document.getElementById('sellType').value; let cust=document.getElementById('sellCust').value||'Walk-in'; if(!q||q<=0) return alert('Enter quantity'); if(P[i].st<q) return alert('Not enough stock! Stock: '+P[i].st); if(type==='Utang' && (!cust||cust==='Walk-in')) return alert('Enter customer name for Utang!'); P[i].st-=q; let tot=q*P[i].pr; let prof=q*(P[i].pr-P[i].buy); S.push({n:P[i].n,q:q,tot:tot,prof:prof,type:type,cust:cust,date:new Date().toDateString(),status:type==='Utang'?'Unpaid':'Paid'}); if(type==='Utang' && !C.find(c=>c.n.toLowerCase()===cust.toLowerCase())){ C.push({n:cust,ph:''}); } save(); render(); alert('Sale saved! ₱'+tot+' - '+type); document.getElementById('sellCust').value=''; }
+function markPaid(idx){ S[idx].status='Paid'; save(); render(); alert('Utang marked as PAID! 🎉'); }
+function addCustomer(){ let n=document.getElementById('custName').value.trim(); let ph=document.getElementById('custPhone').value.trim(); if(!n) return alert('Enter name'); C.push({n:n,ph:ph}); save(); render(); document.getElementById('custName').value=''; document.getElementById('custPhone').value=''; alert('Customer added!'); }
+function addProduct(){ let n=document.getElementById('pName').value.trim(); let pr=parseFloat(document.getElementById('pPrice').value); let buy=parseFloat(document.getElementById('pBuy').value)||0; let st=parseInt(document.getElementById('pStock').value)||0; let low=parseInt(document.getElementById('pLow').value)||5; let pic=document.getElementById('pPic').value.trim(); let c=document.getElementById('pCat').value; if(!n||!pr) return alert('Enter name and price'); P.push({n:n,pr:pr,buy:buy,st:st,c:c,low:low,pic:pic}); save(); render(); alert('Product added!'); }
+render();
+</script>
+</body>
+</html>
